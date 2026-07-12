@@ -1,33 +1,42 @@
 # Environments
 .env
+.env.*
 .venv
-env/
 venv/
+env/
 ENV/
 env.bak/
 venv.bak/
+*.local
 
-# Byte-compiled / optimized / DLL files
+# Python cache and compiled files
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyo
+*.pyd
+*.pyc
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+*.sqlite3
 
 # IDE / Editor
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sln
 
-# Pytest / Coverage
-.pytest_cache/
-.coverage
-htmlcov/
-*.log
-
-# Databases
-*.sqlite3
-
-# Distribution / Packaging
-dist/
+# Packaging / build artifacts
 build/
+dist/
 *.egg-info/
+*.wheel
+*.tar.gz
+
+# Local database and runtime files
+*.db
+*.db-journal

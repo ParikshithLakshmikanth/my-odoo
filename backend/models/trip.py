@@ -18,14 +18,14 @@ class Trip(Base):
     destination_lat = Column(Float)
     destination_lng = Column(Float)
     
-    vehicle_id = Column(UUID(as_uuid=True), ForeignKey("vehicles.id"), nullable=False)
-    driver_id = Column(UUID(as_uuid=True), ForeignKey("drivers.id"), nullable=False)
+    vehicle_id = Column(UUID(as_uuid=True), ForeignKey("vehicles.id"), nullable=True)
+    driver_id = Column(UUID(as_uuid=True), ForeignKey("drivers.id"), nullable=True)
     
     cargo_description = Column(Text)
     cargo_weight = Column(Float, nullable=False)
     cargo_value = Column(Float)
     
-    planned_distance = Column(Float)
+    planned_distance = Column(Float, nullable=False)
     actual_distance = Column(Float)
     fuel_consumed = Column(Float)
     fuel_efficiency = Column(Float)
@@ -42,7 +42,7 @@ class Trip(Base):
     delay_minutes = Column(Integer, default=0)
     notes = Column(Text)
     
-    created_by = Column(UUID(as_uuid=True), nullable=True)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
     
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)

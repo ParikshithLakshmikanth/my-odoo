@@ -93,8 +93,22 @@ def update_user(
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    for field, value in user_data.model_dump(exclude_none=True).items():
+
+    update_data = user_data.model_dump(exclude_none=True)
+
+    if "password" in update_data:
+        password = update_data.pop("password")
+        if not password:
+            raise HTTPException(status_code=400, detail="Password cannot be empty")
+        user.password_hash = get_password_hash(password)
+
+    if "email" in update_data and update_data["email"] != user.email:
+        if db.query(User).filter(User.email == update_data["email"]).first():
+            raise HTTPException(status_code=400, detail="Email already registered")
+
+    for field, value in update_data.items():
         setattr(user, field, value)
+
     db.commit()
     db.refresh(user)
     return user

@@ -31,6 +31,31 @@ def create_maintenance(maintenance: MaintenanceCreate, db: Session = Depends(get
     db.refresh(new_maintenance)
     return new_maintenance
 
+@router.patch("/{maintenance_id}/next", response_model=MaintenanceResponse)
+def advance_maintenance(maintenance_id: UUID, db: Session = Depends(get_db_session)):
+    maint = db.query(Maintenance).filter(Maintenance.id == maintenance_id).first()
+    if not maint:
+        raise HTTPException(status_code=404, detail="Maintenance log not found")
+
+    if maint.status == "Scheduled":
+        maint.status = "In Progress"
+        maint.started_date = datetime.date.today()
+    elif maint.status == "In Progress":
+        maint.status = "Completed"
+        maint.completed_date = datetime.date.today()
+    else:
+        raise HTTPException(status_code=400, detail="Maintenance log is already completed")
+
+    vehicle = db.query(Vehicle).filter(Vehicle.id == maint.vehicle_id).first()
+    if vehicle and maint.status in ["Completed", "Cancelled"]:
+        vehicle.status = "Available"
+    elif vehicle and maint.status == "In Progress":
+        vehicle.status = "In Shop"
+
+    db.commit()
+    db.refresh(maint)
+    return maint
+
 @router.patch("/{maintenance_id}/close", response_model=MaintenanceResponse)
 def close_maintenance(maintenance_id: UUID, resolution_status: str, db: Session = Depends(get_db_session)):
     if resolution_status not in ["Completed", "Cancelled"]:

@@ -11,10 +11,12 @@ class UserCreate(BaseModel):
     phone: Optional[str] = None
 
 class UserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
     full_name: Optional[str] = None
     phone: Optional[str] = None
     role: Optional[str] = None
     is_active: Optional[bool] = None
+    password: Optional[str] = None
 
 class UserResponse(BaseModel):
     id: UUID

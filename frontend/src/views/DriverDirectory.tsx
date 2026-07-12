@@ -1,8 +1,16 @@
 import type { Component } from 'solid-js';
-import { For } from 'solid-js';
-import { store } from '../context/Store';
+import { createSignal, For } from 'solid-js';
+import { store, apiCall, fetchAllData } from '../context/Store';
 
 const DriverDirectory: Component = () => {
+  const [name, setName] = createSignal('');
+  const [licenseNumber, setLicenseNumber] = createSignal('');
+  const [licenseCategory, setLicenseCategory] = createSignal('');
+  const [licenseExpiryDate, setLicenseExpiryDate] = createSignal('');
+  const [contactNumber, setContactNumber] = createSignal('');
+  const [status, setStatus] = createSignal('Available');
+  const [loading, setLoading] = createSignal(false);
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'Available': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
@@ -13,12 +21,73 @@ const DriverDirectory: Component = () => {
     }
   };
 
+  const handleSubmit = async (e: Event) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await apiCall('/drivers/', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: name(),
+          license_number: licenseNumber(),
+          license_category: licenseCategory(),
+          license_expiry_date: licenseExpiryDate(),
+          contact_number: contactNumber(),
+          status: status(),
+        })
+      });
+      setName('');
+      setLicenseNumber('');
+      setLicenseCategory('');
+      setLicenseExpiryDate('');
+      setContactNumber('');
+      setStatus('Available');
+      await fetchAllData();
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div class="space-y-4">
-      <div class="flex justify-between items-center mb-6">
+    <div class="space-y-6">
+      <div class="flex justify-between items-center mb-2">
         <h2 class="text-2xl font-semibold text-slate-100">Driver Directory</h2>
-        <button class="btn-primary shadow-lg shadow-primary/20">Add New Driver</button>
       </div>
+
+      <form class="card space-y-4" onSubmit={handleSubmit}>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="label-text">Full Name</label>
+            <input class="input-field" value={name()} onInput={(e) => setName(e.currentTarget.value)} required />
+          </div>
+          <div>
+            <label class="label-text">License Number</label>
+            <input class="input-field" value={licenseNumber()} onInput={(e) => setLicenseNumber(e.currentTarget.value)} required />
+          </div>
+          <div>
+            <label class="label-text">License Category</label>
+            <input class="input-field" value={licenseCategory()} onInput={(e) => setLicenseCategory(e.currentTarget.value)} />
+          </div>
+          <div>
+            <label class="label-text">License Expiry</label>
+            <input type="date" class="input-field" value={licenseExpiryDate()} onInput={(e) => setLicenseExpiryDate(e.currentTarget.value)} required />
+          </div>
+          <div>
+            <label class="label-text">Contact Number</label>
+            <input class="input-field" value={contactNumber()} onInput={(e) => setContactNumber(e.currentTarget.value)} />
+          </div>
+          <div>
+            <label class="label-text">Status</label>
+            <select class="input-field" value={status()} onInput={(e) => setStatus(e.currentTarget.value)}>
+              <option value="Available">Available</option>
+              <option value="On Trip">On Trip</option>
+              <option value="Off Duty">Off Duty</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" disabled={loading()}>{loading() ? 'Saving...' : 'Add New Driver'}</button>
+      </form>
 
       <div class="card overflow-x-auto p-0">
         <table class="w-full text-left border-collapse">

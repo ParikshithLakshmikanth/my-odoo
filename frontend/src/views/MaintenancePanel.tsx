@@ -98,6 +98,11 @@ const MaintenancePanel: Component = () => {
                       </span>
                     </td>
                     <td class="p-4 text-slate-400 text-sm font-mono">{new Date(maint.created_at).toLocaleDateString()}</td>
+                    <td class="p-4">
+                      <button class="btn-primary text-xs px-3 py-2" onClick={() => apiCall(`/maintenance/${maint.id}/next`, { method: 'PATCH' }).then(fetchAllData)}>
+                        Advance
+                      </button>
+                    </td>
                   </tr>
                 )}
               </For>
