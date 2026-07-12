@@ -3,26 +3,31 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.core.database import engine, Base
 from backend.api.routes import api_router
 
+# Import all models so SQLAlchemy creates them
+import backend.models  # noqa: F401
+
 # Create database tables
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="TransitOps API",
-    description="Backend API for Driver Management, Trip Management, and Maintenance Management",
-    version="1.0.0"
+    description="""
+    Backend API for TransitOps Fleet Management System.
+
+    ## Modules
+    - **Authentication & RBAC** — JWT login, role enforcement, account locking
+    - **Vehicle Registry** — Full CRUD + operational cost aggregation
+    - **Driver Management** — Driver directory with status transitions
+    - **Trip Management** — Dispatch lifecycle with business rule enforcement
+    - **Maintenance Logs** — Service tracking with vehicle status cascading
+    - **Fuel & Expense Tracking** — Financial logging with auto-computation
+    - **Analytics** — Dashboard KPIs, Fuel Efficiency, ROI, CSV exports
+    """,
+    version="2.0.0"
 )
 
-# CORS middleware for potential frontend
 app.add_middleware(
     CORSMiddleware,
-    # allow_origins=[
-    #     "http://localhost:5173",
-    #     "http://127.0.0.1:5173",
-    #     "http://localhost:3000",
-    #     "http://127.0.0.1:3000",
-    #     "http://localhost:3001",
-    #     "http://127.0.0.1:3001",
-    #     ],
     allow_origin_regex=r"https?://(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|localhost|127\.0\.0\.1):(5173|3000|3001)$",
     allow_credentials=True,
     allow_methods=["*"],
@@ -31,6 +36,6 @@ app.add_middleware(
 
 app.include_router(api_router, prefix="/api/v1")
 
-@app.get("/")
+@app.get("/", tags=["Health"])
 def read_root():
-    return {"message": "Welcome to TransitOps API"}
+    return {"message": "TransitOps API v2.0 — Running", "docs": "/docs"}

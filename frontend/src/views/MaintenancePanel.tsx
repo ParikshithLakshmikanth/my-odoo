@@ -1,4 +1,5 @@
-import { Component, createSignal, For } from 'solid-js';
+import type { Component } from 'solid-js';
+import { createSignal, For } from 'solid-js';
 import { store, apiCall, fetchAllData } from '../context/Store';
 
 const MaintenancePanel: Component = () => {

@@ -12,6 +12,7 @@
     "solid-js": "^1.9.13"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.2",
     "@types/node": "^24.13.2",
     "autoprefixer": "^10.5.2",
     "postcss": "^8.5.17",

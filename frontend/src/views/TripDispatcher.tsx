@@ -1,4 +1,5 @@
-import { Component, createSignal, createMemo, For, Show } from 'solid-js';
+import type { Component } from 'solid-js';
+import { createSignal, createMemo, For, Show } from 'solid-js';
 import { store, apiCall, fetchAllData } from '../context/Store';
 
 const TripDispatcher: Component = () => {

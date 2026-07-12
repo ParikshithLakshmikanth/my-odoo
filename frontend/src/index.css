@@ -1,6 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #b06000;
+  --color-primary-hover: #985200;
+  --color-slate-850: #172033;
+}
 
 @layer base {
   body {
